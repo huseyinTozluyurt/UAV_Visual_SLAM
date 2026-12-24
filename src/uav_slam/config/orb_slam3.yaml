@@ -1,0 +1,27 @@
+# Settings of the SLAM node. The camera calibration is not here: the node takes
+# it from the camera_info topics, so it always matches stereo_camera.yaml.
+/**:
+  ros__parameters:
+    use_sim_time: true
+
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_link
+    camera_frame: left_camera_optical_frame
+
+    # ORB features. These values were compared on a recorded tour of the laboratory:
+    # with ORB-SLAM3's usual 1200 features and 8 levels, the error was several times
+    # larger, mostly from turning on the spot. Fewer features make it add keyframes
+    # more often, and features on the coarse levels are located less precisely.
+    features: 800             # per image
+    scale_factor: 1.2         # between the levels of the image pyramid
+    levels: 4                 # more levels recognise objects over a wider range of distances
+    fast_threshold: 20        # brightness step that counts as a corner
+    fast_threshold_min: 7     # used where the first finds nothing, as in dim rooms
+
+    # Points nearer than this many baselines get their depth from one stereo
+    # pair. 40 x 0.12 m = 4.8 m; further points need several views.
+    close_depth_baselines: 40.0
+
+    camera_rate: 30           # images per second; sets how often keyframes may be made
+    map_period: 1.0           # seconds between two publications of the map and path

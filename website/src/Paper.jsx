@@ -434,7 +434,11 @@ export default function Paper() {
 
         <section id="reproducibility">
           <h2>Reproducibility</h2>
-          <p>With PX4, ORB-SLAM3 and the workspace built, three terminals record a map:</p>
+          <p>
+            The simulation, the SLAM package, the notebooks and the map analysed here are in
+            the <a href={paper.codeUrl}>project repository</a>. With PX4, ORB-SLAM3 and the workspace built, three
+            terminals record a map:
+          </p>
           <pre tabIndex={0}><code>{`# 1. Laboratory, UAV and flight control
 ros2 launch uav_bringup simulation.launch.py
 
@@ -445,7 +449,7 @@ ros2 launch uav_slam orb_slam3.launch.py rviz:=true
 ros2 run uav_slam map_route.py`}</code></pre>
           <p>
             The diagnosis and the enhancement are Jupyter notebooks that read the saved map and need no ROS installation.
-            The SLAM package is licensed under GPLv3, as ORB-SLAM3 is.
+            The code is licensed under Apache 2.0, except the SLAM package, which is licensed under GPLv3 as ORB-SLAM3 is.
           </p>
         </section>
 

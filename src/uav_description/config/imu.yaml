@@ -1,0 +1,16 @@
+# IMU for SLAM, published as /uav/imu/data. PX4 has its own IMU (px4_sensors.xacro).
+#
+# The noise is that of a good MEMS IMU of the Bosch BMI088 class. Visual-inertial
+# SLAM systems ask for the same four numbers in the same units, so copy them from here.
+rate: 250.0                         # Hz; at most one sample per physics step (4 ms)
+gyroscope_noise_density: 2.4e-4     # rad/s/sqrt(Hz)
+gyroscope_random_walk: 2.0e-5       # rad/s^2/sqrt(Hz)
+accelerometer_noise_density: 1.7e-3 # m/s^2/sqrt(Hz)
+accelerometer_random_walk: 3.0e-4   # m/s^3/sqrt(Hz)
+bias_correlation_time: 300.0        # s; keeps the drifting bias bounded
+
+# imu_link in base_link (x forward, y left, z up): inside the camera housing, so
+# that the transform between camera and IMU is short and rigid.
+mount_xyz: [0.1425, 0.0, -0.05]
+mount_rpy: [0.0, 0.0, 0.0]
+mass: 0.016                         # kg

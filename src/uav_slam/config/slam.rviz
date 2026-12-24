@@ -1,0 +1,86 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 30
+      Color: 80; 80; 80
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Map points
+      Enabled: true
+      Topic:
+        Value: /uav/slam/map_points
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
+      Autocompute Value Bounds:
+        Value: false
+      Min Value: 0
+      Max Value: 3.2
+    - Class: rviz_default_plugins/Path
+      Name: SLAM trajectory
+      Enabled: true
+      Color: 255; 120; 0
+      Line Style: Billboards
+      Line Width: 0.05
+      Topic:
+        Value: /uav/slam/path
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Pose
+      Name: SLAM pose
+      Enabled: true
+      Shape: Axes
+      Axes Length: 0.6
+      Axes Radius: 0.05
+      Topic:
+        Value: /uav/slam/pose
+        Depth: 5
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/RobotModel
+      Name: UAV
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+    - Class: rviz_default_plugins/Image
+      Name: Left camera
+      Enabled: true
+      Topic:
+        Value: /uav/stereo/left/image_raw
+        Depth: 5
+        Reliability Policy: Best Effort
+  Global Options:
+    Background Color: 32; 32; 32
+    Fixed Frame: map
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 24
+      Pitch: 1.2
+      Yaw: 4.71
+      Focal Point:
+        X: 4
+        Y: 2
+        Z: 0
+Window Geometry:
+  Height: 900
+  Width: 1400

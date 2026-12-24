@@ -1,0 +1,597 @@
+<?xml version="1.0"?>
+<!--
+  Indoor laboratory for visual SLAM experiments.
+
+  Plan (x east, y north, metres). The landing pad is the world origin.
+
+    11.4 +==============+
+         |   storage    |
+     6.4 +=====[ ]======+===========================+
+         |  north corridor                        [exit]
+     4.0 +=====[ ]======================+     +=====+=====+
+         |                              | east|           |
+         |        main lab             | corr.[ ] office  |
+         |          (pad)              [ ]    |           |
+    -4.0 +==============================+[exit]+===========+
+        -6              0               6    8.4         14.4
+
+  The main lab, north corridor and east corridor form a closed loop, so a SLAM
+  system can be tested for loop closure.
+
+  To add a room: describe it in config/lab_rooms.yaml, run
+  scripts/generate_lab_assets.py, and include it below. To add an object:
+  include its model. Every model documents its origin and facing direction.
+-->
+<sdf version="1.9">
+  <world name="indoor_lab">
+
+    <!-- 4 ms steps: PX4 expects its simulated IMU at 250 Hz. -->
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic"/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971</latitude_deg>
+      <longitude_deg>8.546164</longitude_deg>
+      <elevation>488</elevation>
+    </spherical_coordinates>
+
+    <!-- World systems. Physics, UserCommands (spawning) and SceneBroadcaster
+         (GUI) run the simulation; the rest serve the sensors of PX4 and
+         the stereo camera. -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.22 0.22 0.24 1</ambient>
+      <background>0.55 0.62 0.7 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <model name="ground">
+      <static>true</static>
+      <pose>0 0 -0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <material>
+            <ambient>0.35 0.38 0.35 1</ambient>
+            <diffuse>0.35 0.38 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- === Building: one model per room, shapes in config/lab_rooms.yaml === -->
+    <include>
+      <name>room_main_lab</name>
+      <uri>model://room_main_lab</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>room_corridor_north</name>
+      <uri>model://room_corridor_north</uri>
+      <pose>4.2 5.2 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>room_corridor_east</name>
+      <uri>model://room_corridor_east</uri>
+      <pose>7.2 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>room_office</name>
+      <uri>model://room_office</uri>
+      <pose>11.4 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>room_storage</name>
+      <uri>model://room_storage</uri>
+      <pose>-3 8.9 0 0 0 0</pose>
+    </include>
+
+    <!-- === Doors === -->
+    <include>
+      <name>door_lab_north</name>
+      <uri>model://door_open</uri>
+      <pose>-3.72 3.88 0 0 0 -1.65</pose>
+    </include>
+    <include>
+      <name>door_lab_east</name>
+      <uri>model://door_open</uri>
+      <pose>5.88 -1.28 0 0 0 3.0616</pose>
+    </include>
+    <include>
+      <name>door_office</name>
+      <uri>model://door_open</uri>
+      <pose>8.52 2.22 0 0 0 0.08</pose>
+    </include>
+    <include>
+      <name>door_storage</name>
+      <uri>model://door_open</uri>
+      <pose>-3.72 6.52 0 0 0 1.65</pose>
+    </include>
+    <include>
+      <name>exit_east</name>
+      <uri>model://door_double_closed</uri>
+      <pose>14.35 5.2 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>exit_south</name>
+      <uri>model://door_double_closed</uri>
+      <pose>7.2 -3.95 0 0 0 1.5708</pose>
+    </include>
+
+    <!-- === Main laboratory (x -6..6, y -4..4): bright, cool light === -->
+    <include>
+      <name>landing_pad</name>
+      <uri>model://landing_pad</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>workbench_1</name>
+      <uri>model://workbench</uri>
+      <pose>-3.6 -3.54 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>workbench_2</name>
+      <uri>model://workbench</uri>
+      <pose>-1.2 -3.54 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>workbench_3</name>
+      <uri>model://workbench</uri>
+      <pose>3.6 -3.54 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>lab_table_1</name>
+      <uri>model://lab_table</uri>
+      <pose>-3.4 0.3 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_table_2</name>
+      <uri>model://lab_table</uri>
+      <pose>3.6 1.6 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>lab_workstation_1</name>
+      <uri>model://computer_workstation</uri>
+      <pose>-3.45 0.1 0.74 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_workstation_2</name>
+      <uri>model://computer_workstation</uri>
+      <pose>3.6 1.65 0.74 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>lab_chair_1</name>
+      <uri>model://office_chair</uri>
+      <pose>-2.6 0.2 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>lab_chair_2</name>
+      <uri>model://office_chair</uri>
+      <pose>3.5 0.8 0 0 0 1.8708</pose>
+    </include>
+    <include>
+      <name>lab_chair_3</name>
+      <uri>model://office_chair</uri>
+      <pose>-1.3 -2.6 0 0 0 -1.1708</pose>
+    </include>
+    <include>
+      <name>lab_cabinet_1</name>
+      <uri>model://storage_cabinet</uri>
+      <pose>-5.69 2.9 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_cabinet_2</name>
+      <uri>model://storage_cabinet</uri>
+      <pose>-5.69 1.95 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_shelf_1</name>
+      <uri>model://storage_shelf</uri>
+      <pose>-5.7 -1.6 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_rack_1</name>
+      <uri>model://equipment_rack</uri>
+      <pose>5.56 0.6 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>lab_rack_2</name>
+      <uri>model://equipment_rack</uri>
+      <pose>5.56 1.25 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>lab_pillar</name>
+      <uri>model://pillar</uri>
+      <pose>1.9 -2 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_box_1</name>
+      <uri>model://cardboard_box</uri>
+      <pose>5.3 3.4 0 0 0 0.2</pose>
+    </include>
+    <include>
+      <name>lab_box_2</name>
+      <uri>model://cardboard_box</uri>
+      <pose>5.32 3.42 0.35 0 0 -0.25</pose>
+    </include>
+    <include>
+      <name>lab_box_3</name>
+      <uri>model://cardboard_box</uri>
+      <pose>4.6 3.5 0 0 0 1.4</pose>
+    </include>
+    <include>
+      <name>lab_crate_1</name>
+      <uri>model://wooden_crate</uri>
+      <pose>1.2 -3.4 0 0 0 0.15</pose>
+    </include>
+    <include>
+      <name>lab_bin</name>
+      <uri>model://trash_bin</uri>
+      <pose>2.2 -3.6 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_whiteboard</name>
+      <uri>model://whiteboard</uri>
+      <pose>0.4 3.925 1.5 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>lab_poster_1</name>
+      <uri>model://poster_a</uri>
+      <pose>2.2 3.925 1.6 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>lab_poster_2</name>
+      <uri>model://poster_b</uri>
+      <pose>-1.5 3.925 1.7 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>lab_poster_3</name>
+      <uri>model://poster_c</uri>
+      <pose>5.925 2.6 1.7 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>lab_window</name>
+      <uri>model://window_panel</uri>
+      <pose>-5.925 0.5 1.75 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_poster_4</name>
+      <uri>model://poster_d</uri>
+      <pose>1.6 -3.925 1.8 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>lab_duct_1</name>
+      <uri>model://ceiling_duct</uri>
+      <pose>-2.6 -2.5 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_duct_2</name>
+      <uri>model://ceiling_duct</uri>
+      <pose>3.6 -2.9 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_pendant</name>
+      <uri>model://pendant_lamp</uri>
+      <pose>-3.4 0.3 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_light_1</name>
+      <uri>model://ceiling_light_cool</uri>
+      <pose>-3 2 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_light_2</name>
+      <uri>model://ceiling_light_cool</uri>
+      <pose>3 2 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_light_3</name>
+      <uri>model://ceiling_light_cool</uri>
+      <pose>-3 -1.7 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>lab_light_4</name>
+      <uri>model://ceiling_light_cool</uri>
+      <pose>3 -1.2 3.2 0 0 0</pose>
+    </include>
+
+    <!-- === North corridor (x -6..14.4, y 4..6.4): warm light, unlit stretch at the west end === -->
+    <include>
+      <name>corridor_poster_1</name>
+      <uri>model://poster_e</uri>
+      <pose>-0.6 6.325 1.6 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_poster_2</name>
+      <uri>model://poster_f</uri>
+      <pose>3.2 6.325 1.6 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_board</name>
+      <uri>model://whiteboard</uri>
+      <pose>10.6 6.325 1.6 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_poster_3</name>
+      <uri>model://poster_a</uri>
+      <pose>9.6 4.075 1.6 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_extinguisher</name>
+      <uri>model://fire_extinguisher</uri>
+      <pose>1.4 6.325 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_cabinet</name>
+      <uri>model://storage_cabinet</uri>
+      <pose>-5.69 5.2 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_bin</name>
+      <uri>model://trash_bin</uri>
+      <pose>4.9 6.1 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_box_1</name>
+      <uri>model://cardboard_box</uri>
+      <pose>12.9 6.05 0 0 0 0.1</pose>
+    </include>
+    <include>
+      <name>corridor_box_2</name>
+      <uri>model://cardboard_box</uri>
+      <pose>12.9 6.08 0.35 0 0 0.35</pose>
+    </include>
+    <include>
+      <name>corridor_plant</name>
+      <uri>model://potted_plant</uri>
+      <pose>13.95 4.35 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_duct</name>
+      <uri>model://ceiling_duct</uri>
+      <pose>1 4.5 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_light_1</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>0 5.2 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_light_2</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>4.5 5.2 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_light_3</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>9 5.2 3.2 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_light_4</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>13 5.2 3.2 0 0 0</pose>
+    </include>
+
+    <!-- === East corridor (x 6..8.4, y -4..4): dim light === -->
+    <include>
+      <name>corridor_east_poster_1</name>
+      <uri>model://poster_c</uri>
+      <pose>8.325 -1 1.6 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>corridor_east_poster_2</name>
+      <uri>model://poster_d</uri>
+      <pose>6.075 1 1.6 0 0 0</pose>
+    </include>
+    <include>
+      <name>corridor_east_extinguisher</name>
+      <uri>model://fire_extinguisher</uri>
+      <pose>8.325 -2.6 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>corridor_east_box</name>
+      <uri>model://cardboard_box</uri>
+      <pose>6.4 2.6 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_east_light_1</name>
+      <uri>model://ceiling_light_dim</uri>
+      <pose>7.2 -1.6 3.2 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>corridor_east_light_2</name>
+      <uri>model://ceiling_light_dim</uri>
+      <pose>7.2 2.2 3.2 0 0 1.5708</pose>
+    </include>
+
+    <!-- === Office (x 8.4..14.4, y -4..4): daylight from one side and warm light === -->
+    <include>
+      <name>office_desk_1</name>
+      <uri>model://lab_table</uri>
+      <pose>13.6 1.2 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>office_desk_2</name>
+      <uri>model://lab_table</uri>
+      <pose>13.6 -1.6 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>office_workstation_1</name>
+      <uri>model://computer_workstation</uri>
+      <pose>13.7 1 0.74 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>office_workstation_2</name>
+      <uri>model://computer_workstation</uri>
+      <pose>13.7 -1.5 0.74 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>office_chair_1</name>
+      <uri>model://office_chair</uri>
+      <pose>12.8 1.1 0 0 0 0.2</pose>
+    </include>
+    <include>
+      <name>office_chair_2</name>
+      <uri>model://office_chair</uri>
+      <pose>12.75 -1.5 0 0 0 -0.3</pose>
+    </include>
+    <include>
+      <name>office_bookshelf_1</name>
+      <uri>model://bookshelf</uri>
+      <pose>9.4 -3.75 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_bookshelf_2</name>
+      <uri>model://bookshelf</uri>
+      <pose>10.45 -3.75 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_cabinet</name>
+      <uri>model://storage_cabinet</uri>
+      <pose>8.71 -1.4 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>office_meeting_table</name>
+      <uri>model://lab_table</uri>
+      <pose>10.6 -1.4 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_chair_3</name>
+      <uri>model://office_chair</uri>
+      <pose>10.6 -0.65 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>office_chair_4</name>
+      <uri>model://office_chair</uri>
+      <pose>10.4 -2.2 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_window</name>
+      <uri>model://window_panel</uri>
+      <pose>14.325 -0.2 1.75 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>office_whiteboard</name>
+      <uri>model://whiteboard</uri>
+      <pose>10.6 3.925 1.5 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>office_poster_1</name>
+      <uri>model://poster_b</uri>
+      <pose>12.9 3.925 1.6 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>office_poster_2</name>
+      <uri>model://poster_e</uri>
+      <pose>12.4 -3.925 1.6 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_plant</name>
+      <uri>model://potted_plant</uri>
+      <pose>13.9 3.4 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>office_bin</name>
+      <uri>model://trash_bin</uri>
+      <pose>14 -3.5 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>office_light_1</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>10.2 0 3.2 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>office_light_2</name>
+      <uri>model://ceiling_light_warm</uri>
+      <pose>12.6 0 3.2 0 0 1.5708</pose>
+    </include>
+
+    <!-- === Storage room (x -6..0, y 6.4..11.4): low light, dense clutter === -->
+    <include>
+      <name>storage_shelf_1</name>
+      <uri>model://storage_shelf</uri>
+      <pose>-5.7 8.2 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>storage_shelf_2</name>
+      <uri>model://storage_shelf</uri>
+      <pose>-5.7 9.5 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>storage_shelf_3</name>
+      <uri>model://storage_shelf</uri>
+      <pose>-4.4 11.1 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>storage_shelf_4</name>
+      <uri>model://storage_shelf</uri>
+      <pose>-0.3 9.6 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>storage_crate_1</name>
+      <uri>model://wooden_crate</uri>
+      <pose>-1.2 10.8 0 0 0 0.1</pose>
+    </include>
+    <include>
+      <name>storage_crate_2</name>
+      <uri>model://wooden_crate</uri>
+      <pose>-1.95 10.85 0 0 0 -0.05</pose>
+    </include>
+    <include>
+      <name>storage_crate_3</name>
+      <uri>model://wooden_crate</uri>
+      <pose>-1.5 10.8 0.7 0 0 0.3</pose>
+    </include>
+    <include>
+      <name>storage_box_1</name>
+      <uri>model://cardboard_box</uri>
+      <pose>-0.45 7.1 0 0 0 0.1</pose>
+    </include>
+    <include>
+      <name>storage_box_2</name>
+      <uri>model://cardboard_box</uri>
+      <pose>-0.45 7.12 0.35 0 0 -0.2</pose>
+    </include>
+    <include>
+      <name>storage_box_3</name>
+      <uri>model://cardboard_box</uri>
+      <pose>-0.5 7.7 0 0 0 0.9</pose>
+    </include>
+    <include>
+      <name>storage_box_4</name>
+      <uri>model://cardboard_box</uri>
+      <pose>-2.8 10.9 0 0 0 1.3</pose>
+    </include>
+    <include>
+      <name>storage_poster</name>
+      <uri>model://poster_f</uri>
+      <pose>-0.075 8.4 1.7 0 0 3.1416</pose>
+    </include>
+    <include>
+      <name>storage_light</name>
+      <uri>model://ceiling_light_dim</uri>
+      <pose>-3 9.2 3.2 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

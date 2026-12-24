@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<!--
+  Stereo camera: housing, coordinate frames and the two simulated cameras.
+
+  Usage, with c = the contents of config/stereo_camera.yaml:
+    <xacro:stereo_camera parent="base_link" c="${c}" simulate="true" true_depth="false"/>
+
+  Frames:
+    stereo_link                 midpoint between the cameras; x forward, y left, z up
+    left_camera_optical_frame   optical centre; z forward, x right, y down
+    right_camera_optical_frame  the same, one baseline to the right
+
+  Gazebo cameras look along the x axis of the link they belong to, so both sensors
+  are attached to stereo_link, while their images are stamped with the optical frames.
+  They have the same update rate and start together, so every left image has a right
+  image with exactly the same timestamp.
+
+  Gazebo recognises the words left and right in the sensor names as a stereo pair
+  and writes the baseline into the right camera's projection matrix. Keep the names.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- side: +1 left, -1 right -->
+  <xacro:macro name="stereo_camera_frame" params="name side c">
+    <link name="${name}_camera_optical_frame"/>
+    <joint name="${name}_camera_optical_joint" type="fixed">
+      <parent link="stereo_link"/>
+      <child link="${name}_camera_optical_frame"/>
+      <origin xyz="0 ${side*c['baseline']/2} 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="stereo_camera_lens" params="name side c">
+    <visual name="lens_${name}">
+      <origin xyz="-0.004 ${side*c['baseline']/2} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.008" length="0.006"/></geometry>
+      <material name="stereo_lens"><color rgba="0.05 0.07 0.15 1"/></material>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="stereo_camera_sensor" params="name side c">
+    <gazebo reference="stereo_link">
+      <sensor name="${name}_camera" type="camera">
+        <pose>0 ${side*c['baseline']/2} 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>${c['frame_rate']}</update_rate>
+        <topic>/uav/stereo/${name}/image_raw</topic>
+        <camera>
+          <camera_info_topic>/uav/stereo/${name}/camera_info</camera_info_topic>
+          <optical_frame_id>${name}_camera_optical_frame</optical_frame_id>
+          <horizontal_fov>${c['horizontal_fov']}</horizontal_fov>
+          <image>
+            <width>${c['image_width']}</width>
+            <height>${c['image_height']}</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>${c['clip_near']}</near><far>${c['clip_far']}</far></clip>
+          <xacro:if value="${c['noise_stddev'] > 0}">
+            <noise><type>gaussian</type><mean>0</mean><stddev>${c['noise_stddev']}</stddev></noise>
+          </xacro:if>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Exact depth seen by the left camera: a reference for testing stereo depth,
+       which no real camera offers. Its rate equals that of the cameras, so the timestamps match. -->
+  <xacro:macro name="stereo_true_depth_sensor" params="c">
+    <gazebo reference="stereo_link">
+      <sensor name="true_depth_camera" type="depth_camera">
+        <pose>0 ${c['baseline']/2} 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>${c['frame_rate']}</update_rate>
+        <topic>/uav/stereo/true_depth</topic>
+        <camera>
+          <camera_info_topic>/uav/stereo/true_depth/camera_info</camera_info_topic>
+          <optical_frame_id>left_camera_optical_frame</optical_frame_id>
+          <horizontal_fov>${c['horizontal_fov']}</horizontal_fov>
+          <image>
+            <width>${c['image_width']}</width>
+            <height>${c['image_height']}</height>
+            <format>R_FLOAT32</format>
+          </image>
+          <clip><near>${c['clip_near']}</near><far>${c['clip_far']}</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- simulate: false keeps the housing and the frames but renders no images.
+       true_depth: true adds the exact depth image. -->
+  <xacro:macro name="stereo_camera" params="parent c simulate true_depth">
+    <xacro:property name="m" value="${c['mass']}"/>
+    <xacro:property name="s" value="${c['housing_size']}"/>
+    <!-- The optical centres are 5 mm in front of the housing. -->
+    <xacro:property name="housing_x" value="${-s[0]/2 - 0.005}"/>
+
+    <link name="stereo_link">
+      <inertial>
+        <origin xyz="${housing_x} 0 0"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m*(s[1]*s[1]+s[2]*s[2])/12}" iyy="${m*(s[0]*s[0]+s[2]*s[2])/12}"
+                 izz="${m*(s[0]*s[0]+s[1]*s[1])/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual name="stereo_housing">
+        <origin xyz="${housing_x} 0 0"/>
+        <geometry><box size="${s[0]} ${s[1]} ${s[2]}"/></geometry>
+        <material name="stereo_housing"><color rgba="0.75 0.77 0.80 1"/></material>
+      </visual>
+      <collision name="stereo_housing">
+        <origin xyz="${housing_x} 0 0"/>
+        <geometry><box size="${s[0]} ${s[1]} ${s[2]}"/></geometry>
+      </collision>
+      <xacro:stereo_camera_lens name="left" side="1" c="${c}"/>
+      <xacro:stereo_camera_lens name="right" side="-1" c="${c}"/>
+    </link>
+    <joint name="stereo_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="stereo_link"/>
+      <origin xyz="${' '.join(map(str, c['mount_xyz']))}" rpy="${' '.join(map(str, c['mount_rpy']))}"/>
+    </joint>
+
+    <xacro:stereo_camera_frame name="left" side="1" c="${c}"/>
+    <xacro:stereo_camera_frame name="right" side="-1" c="${c}"/>
+    <xacro:if value="${simulate}">
+      <xacro:stereo_camera_sensor name="left" side="1" c="${c}"/>
+      <xacro:stereo_camera_sensor name="right" side="-1" c="${c}"/>
+      <xacro:if value="${true_depth}">
+        <xacro:stereo_true_depth_sensor c="${c}"/>
+      </xacro:if>
+    </xacro:if>
+  </xacro:macro>
+</robot>

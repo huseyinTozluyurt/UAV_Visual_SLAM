@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+  Sensors and ground truth that PX4 reads directly from Gazebo.
+
+  PX4 finds these by name, so the names imu_sensor and air_pressure_sensor and
+  the link base_link must not change. Noise values are those of PX4's own x500.
+  The IMU for SLAM (/uav/imu/data) is separate: see imu.xacro.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="gaussian" params="axis stddev">
+    <xacro:element xacro:name="${axis}">
+      <noise type="gaussian"><mean>0</mean><stddev>${stddev}</stddev></noise>
+    </xacro:element>
+  </xacro:macro>
+
+  <xacro:macro name="px4_sensors">
+    <gazebo reference="base_link">
+      <sensor name="imu_sensor" type="imu">
+        <gz_frame_id>base_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <xacro:gaussian axis="x" stddev="0.0008726646"/>
+            <xacro:gaussian axis="y" stddev="0.0008726646"/>
+            <xacro:gaussian axis="z" stddev="0.0008726646"/>
+          </angular_velocity>
+          <linear_acceleration>
+            <xacro:gaussian axis="x" stddev="0.00637"/>
+            <xacro:gaussian axis="y" stddev="0.00637"/>
+            <xacro:gaussian axis="z" stddev="0.00686"/>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <gz_frame_id>base_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure><noise type="gaussian"><mean>0</mean><stddev>3</stddev></noise></pressure>
+        </air_pressure>
+      </sensor>
+    </gazebo>
+
+    <!-- True pose and velocity. PX4 uses it in place of GPS, and the bridge
+         publishes it in ROS 2 as /uav/ground_truth/odom. -->
+    <gazebo>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>base_link</robot_base_frame>
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+</robot>

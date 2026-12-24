@@ -1,0 +1,28 @@
+# Python packages for the notebooks. The same file is used on your computer and on Google Colab.
+# Only minimum versions are given, so Colab keeps the versions it already has.
+
+# Jupyter
+jupyterlab>=4.0
+ipykernel>=6.17
+
+# Numbers and tables
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+
+# Plots
+matplotlib>=3.8
+plotly>=5.24
+
+# Machine learning
+scikit-learn>=1.3
+
+# Images
+opencv-python-headless>=4.9
+pillow>=10.0
+
+# Point clouds. This is Open3D without GPU support; the import name is still "open3d".
+open3d-cpu>=0.19
+
+# Project configuration files
+pyyaml>=6.0

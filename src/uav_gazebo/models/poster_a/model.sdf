@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- Poster, 0.72 x 1.0 m: a unique visual landmark. Origin at its centre on the wall; faces +x. -->
+<sdf version="1.9">
+  <model name="poster_a">
+    <static>true</static>
+    <link name="link">
+      <collision name="sheet_collision">
+        <pose>0.006 0 0 0 0 0</pose>
+        <geometry><box><size>0.012 0.72 1</size></box></geometry>
+      </collision>
+      <visual name="sheet_visual">
+        <pose>0.006 0 0 0 0 0</pose>
+        <geometry><box><size>0.012 0.72 1</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/poster_a.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

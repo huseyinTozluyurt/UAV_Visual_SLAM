@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!--
+  Top level of the UAV description, and the single source for both
+  robot_state_publisher (TF) and the model spawned in Gazebo.
+-->
+<robot name="uav" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="airframe_config" default="$(find uav_description)/config/airframe.yaml"/>
+  <xacro:arg name="imu_config" default="$(find uav_description)/config/imu.yaml"/>
+  <xacro:arg name="stereo_config" default="$(find stereo_camera)/config/stereo_camera.yaml"/>
+  <xacro:arg name="cameras" default="true"/>  <!-- false: no images, much lighter to simulate -->
+  <xacro:arg name="true_depth" default="false"/>  <!-- true: also an exact depth image, for testing -->
+
+  <xacro:include filename="$(find uav_description)/urdf/common.xacro"/>
+  <xacro:include filename="$(find uav_description)/urdf/airframe.xacro"/>
+  <xacro:include filename="$(find uav_description)/urdf/rotor.xacro"/>
+  <xacro:include filename="$(find uav_description)/urdf/px4_sensors.xacro"/>
+  <xacro:include filename="$(find uav_description)/urdf/imu.xacro"/>
+  <xacro:include filename="$(find stereo_camera)/urdf/stereo_camera.xacro"/>
+
+  <xacro:property name="p" value="${xacro.load_yaml('$(arg airframe_config)')}"/>
+  <xacro:property name="d" value="${p['arm']['offset']}"/>
+
+  <xacro:airframe p="${p}"/>
+
+  <!-- Numbering and spin directions follow PX4's quadrotor X convention:
+       0 front right, 1 rear left (anticlockwise); 2 front left, 3 rear right (clockwise). -->
+  <xacro:rotor index="0" x="${d}"  y="${-d}" direction="ccw" p="${p}"/>
+  <xacro:rotor index="1" x="${-d}" y="${d}"  direction="ccw" p="${p}"/>
+  <xacro:rotor index="2" x="${d}"  y="${d}"  direction="cw"  p="${p}"/>
+  <xacro:rotor index="3" x="${-d}" y="${-d}" direction="cw"  p="${p}"/>
+
+  <xacro:px4_sensors/>
+
+  <!-- Sensors for SLAM and object detection. -->
+  <xacro:slam_imu parent="base_link" i="${xacro.load_yaml('$(arg imu_config)')}"/>
+  <xacro:stereo_camera parent="base_link" c="${xacro.load_yaml('$(arg stereo_config)')}"
+                       simulate="$(arg cameras)" true_depth="$(arg true_depth)"/>
+
+  <!-- Rotor angles, so that robot_state_publisher can place the propellers. -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/uav/joint_states</topic>
+    </plugin>
+  </gazebo>
+</robot>

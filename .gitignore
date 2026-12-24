@@ -1,0 +1,17 @@
+build/
+install/
+log/
+external/
+src/px4_msgs/
+__pycache__/
+.pytest_cache/
+# Saved maps are large. Only the map of the paper is kept, without map.osa.
+maps/*
+!maps/map_2026-12-23_23-12-57/
+maps/*/map.osa
+maps/*/enhanced/*
+!maps/*/enhanced/enhancement_report.json
+.ipynb_checkpoints/
+.venv/
+.vscode/
+node_modules/

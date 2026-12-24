@@ -1,0 +1,12 @@
+# Limits applied by flight_commander.py before anything is sent to PX4.
+flight_commander:
+  ros__parameters:
+    use_sim_time: true
+    takeoff_height: 1.2       # m above the takeoff point
+    max_speed: 0.8            # m/s, horizontal
+    max_vertical_speed: 0.5   # m/s
+    max_acceleration: 0.8     # m/s^2
+    max_yaw_rate: 0.8         # rad/s
+    min_height: 0.4           # m in the odom frame, while flying
+    max_height: 2.2           # m; the ducts hang at 2.6 m and the ceiling is at 3.2 m
+    velocity_timeout: 0.5     # s without /uav/cmd_vel before the UAV stops and hovers

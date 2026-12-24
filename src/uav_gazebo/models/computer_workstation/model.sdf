@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<!-- Monitor, keyboard and PC tower for a table top. Origin on the table surface, screen faces +x. -->
+<sdf version="1.9">
+  <model name="computer_workstation">
+    <static>true</static>
+    <link name="link">
+      <collision name="screen_collision">
+        <pose>-0.1 0 0.32 0 0 0</pose>
+        <geometry><box><size>0.03 0.56 0.34</size></box></geometry>
+      </collision>
+      <visual name="screen_visual">
+        <pose>-0.1 0 0.32 0 0 0</pose>
+        <geometry><box><size>0.03 0.56 0.34</size></box></geometry>
+        <material>
+          <ambient>0.12 0.12 0.13 1</ambient>
+          <diffuse>0.12 0.12 0.13 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="display_visual">
+        <pose>-0.083 0 0.32 0 0 0</pose>
+        <geometry><box><size>0.004 0.52 0.3</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <emissive>0.6 0.6 0.6 1</emissive>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/whiteboard.jpg</albedo_map>
+            <emissive_map>model://lab_materials/textures/whiteboard.jpg</emissive_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <collision name="stand_collision">
+        <pose>-0.13 0 0.09 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.18</size></box></geometry>
+      </collision>
+      <visual name="stand_visual">
+        <pose>-0.13 0 0.09 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.18</size></box></geometry>
+        <material>
+          <ambient>0.12 0.12 0.13 1</ambient>
+          <diffuse>0.12 0.12 0.13 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <collision name="foot_collision">
+        <pose>-0.12 0 0.0075 0 0 0</pose>
+        <geometry><box><size>0.18 0.26 0.015</size></box></geometry>
+      </collision>
+      <visual name="foot_visual">
+        <pose>-0.12 0 0.0075 0 0 0</pose>
+        <geometry><box><size>0.18 0.26 0.015</size></box></geometry>
+        <material>
+          <ambient>0.12 0.12 0.13 1</ambient>
+          <diffuse>0.12 0.12 0.13 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <collision name="keyboard_collision">
+        <pose>0.16 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.14 0.42 0.02</size></box></geometry>
+      </collision>
+      <visual name="keyboard_visual">
+        <pose>0.16 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.14 0.42 0.02</size></box></geometry>
+        <material>
+          <ambient>0.2 0.2 0.22 1</ambient>
+          <diffuse>0.2 0.2 0.22 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <collision name="tower_collision">
+        <pose>-0.1 0.5 0.2 0 0 0</pose>
+        <geometry><box><size>0.4 0.18 0.4</size></box></geometry>
+      </collision>
+      <visual name="tower_visual">
+        <pose>-0.1 0.5 0.2 0 0 0</pose>
+        <geometry><box><size>0.4 0.18 0.4</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/equipment.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

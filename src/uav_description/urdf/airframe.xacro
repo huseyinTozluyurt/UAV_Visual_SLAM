@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<!--
+  Body, four arms with motors, and landing gear.
+
+  The arms and landing gear are separate links on fixed joints. Gazebo merges
+  them into base_link and combines their masses and inertias, so the vehicle's
+  inertia always follows from config/airframe.yaml.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="arm" params="name x y p">
+    <xacro:property name="a" value="${p['arm']}"/>
+    <xacro:property name="rotor_z" value="${p['rotor']['height']}"/>
+    <xacro:property name="length" value="${sqrt(x*x + y*y)}"/>
+    <link name="arm_${name}">
+      <!-- Nearly all the mass is the motor. -->
+      <xacro:cylinder_inertial mass="${a['mass']}" radius="${a['motor_radius']}" length="${a['motor_height']}">
+        <origin xyz="0 0 ${rotor_z - 0.012 - a['motor_height']/2}"/>
+      </xacro:cylinder_inertial>
+      <visual name="tube">
+        <origin xyz="${-x/2} ${-y/2} 0.008" rpy="0 ${pi/2} ${atan2(y, x)}"/>
+        <geometry><cylinder radius="${a['tube_radius']}" length="${length}"/></geometry>
+        <material name="carbon"/>
+      </visual>
+      <visual name="motor">
+        <origin xyz="0 0 ${rotor_z - 0.012 - a['motor_height']/2}"/>
+        <geometry><cylinder radius="${a['motor_radius']}" length="${a['motor_height']}"/></geometry>
+        <material name="motor"/>
+      </visual>
+      <collision name="motor">
+        <origin xyz="0 0 ${rotor_z - 0.012 - a['motor_height']/2}"/>
+        <geometry><cylinder radius="${a['motor_radius']}" length="${a['motor_height']}"/></geometry>
+      </collision>
+    </link>
+    <joint name="arm_${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="arm_${name}"/>
+      <origin xyz="${x} ${y} 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- A strut leaning outwards from the underside of the body to a skid. -->
+  <xacro:macro name="strut" params="name x side g top_z bottom_z">
+    <xacro:property name="top_y" value="0.06"/>
+    <xacro:property name="rise" value="${top_z - bottom_z}"/>
+    <xacro:property name="run" value="${g['track']/2 - top_y}"/>
+    <xacro:property name="pose_xyz" value="${x} ${side*(top_y + run/2)} ${bottom_z + rise/2}"/>
+    <xacro:property name="pose_rpy" value="${side*atan2(run, rise)} 0 0"/>
+    <xacro:property name="strut_size" value="${g['tube']} ${g['tube']} ${sqrt(rise*rise + run*run)}"/>
+    <visual name="strut_${name}">
+      <origin xyz="${pose_xyz}" rpy="${pose_rpy}"/>
+      <geometry><box size="${strut_size}"/></geometry>
+      <material name="carbon"/>
+    </visual>
+    <collision name="strut_${name}">
+      <origin xyz="${pose_xyz}" rpy="${pose_rpy}"/>
+      <geometry><box size="${strut_size}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <!-- One skid with its two struts. side: +1 left, -1 right. -->
+  <xacro:macro name="skid" params="name side g body_z">
+    <xacro:property name="t" value="${g['tube']}"/>
+    <xacro:property name="skid_z" value="${-g['ground_clearance'] + t/2}"/>
+    <visual name="skid_${name}">
+      <origin xyz="0 ${side*g['track']/2} ${skid_z}"/>
+      <geometry><box size="${g['length']} ${t} ${t}"/></geometry>
+      <material name="carbon"/>
+    </visual>
+    <collision name="skid_${name}">
+      <origin xyz="0 ${side*g['track']/2} ${skid_z}"/>
+      <geometry><box size="${g['length']} ${t} ${t}"/></geometry>
+    </collision>
+    <xacro:strut name="${name}_front" x="0.07" side="${side}" g="${g}" top_z="${-body_z/2}" bottom_z="${skid_z}"/>
+    <xacro:strut name="${name}_rear" x="-0.07" side="${side}" g="${g}" top_z="${-body_z/2}" bottom_z="${skid_z}"/>
+  </xacro:macro>
+
+  <xacro:macro name="airframe" params="p">
+    <xacro:property name="b" value="${p['body']}"/>
+    <xacro:property name="size" value="${b['size']}"/>
+    <xacro:property name="g" value="${p['landing_gear']}"/>
+
+    <link name="base_link">
+      <xacro:box_inertial mass="${b['mass']}" x="${size[0]}" y="${size[1]}" z="${size[2]}">
+        <origin xyz="${b['center_of_mass_x']} 0 0"/>
+      </xacro:box_inertial>
+      <visual name="body">
+        <geometry><box size="${size[0]} ${size[1]} ${size[2]*0.6}"/></geometry>
+        <material name="carbon"/>
+      </visual>
+      <visual name="canopy">
+        <origin xyz="-0.01 0 ${size[2]*0.4}"/>
+        <geometry><box size="${size[0]*0.7} ${size[1]*0.7} ${size[2]*0.3}"/></geometry>
+        <material name="shell"/>
+      </visual>
+      <visual name="battery">
+        <origin xyz="0 0 ${-size[2]*0.4}"/>
+        <geometry><box size="${size[0]*0.65} ${size[1]*0.45} ${size[2]*0.25}"/></geometry>
+        <material name="prop_front"/>
+      </visual>
+      <collision name="body">
+        <geometry><box size="${size[0]} ${size[1]} ${size[2]}"/></geometry>
+      </collision>
+    </link>
+
+    <xacro:property name="d" value="${p['arm']['offset']}"/>
+    <xacro:arm name="front_right" x="${d}"  y="${-d}" p="${p}"/>
+    <xacro:arm name="rear_left"   x="${-d}" y="${d}"  p="${p}"/>
+    <xacro:arm name="front_left"  x="${d}"  y="${d}"  p="${p}"/>
+    <xacro:arm name="rear_right"  x="${-d}" y="${-d}" p="${p}"/>
+
+    <link name="landing_gear">
+      <xacro:box_inertial mass="${g['mass']}" x="${g['length']}" y="${g['track']}" z="0.06">
+        <origin xyz="0 0 ${-g['ground_clearance'] + 0.04}"/>
+      </xacro:box_inertial>
+      <xacro:skid name="left" side="1" g="${g}" body_z="${size[2]}"/>
+      <xacro:skid name="right" side="-1" g="${g}" body_z="${size[2]}"/>
+    </link>
+    <joint name="landing_gear_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="landing_gear"/>
+    </joint>
+  </xacro:macro>
+</robot>

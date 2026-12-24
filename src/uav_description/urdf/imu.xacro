@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+  IMU for visual-inertial SLAM, with imu_link as its frame (x forward, y left, z up).
+
+  Usage, with i = the contents of config/imu.yaml:
+    <xacro:slam_imu parent="base_link" i="${i}"/>
+
+  Gazebo wants the noise of a single sample, which is density * sqrt(rate).
+  Orientation is exact and given in the world's east-north-up axes. A real IMU has no
+  such output, so SLAM should use only the angular velocity and the acceleration.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="slam_imu_noise" params="density walk i">
+    <xacro:property name="axis_noise">
+      <noise type="gaussian">
+        <mean>0</mean>
+        <stddev>${density*sqrt(i['rate'])}</stddev>
+        <dynamic_bias_stddev>${walk}</dynamic_bias_stddev>
+        <dynamic_bias_correlation_time>${i['bias_correlation_time']}</dynamic_bias_correlation_time>
+      </noise>
+    </xacro:property>
+    <x><xacro:insert_block name="axis_noise"/></x>
+    <y><xacro:insert_block name="axis_noise"/></y>
+    <z><xacro:insert_block name="axis_noise"/></z>
+  </xacro:macro>
+
+  <xacro:macro name="slam_imu" params="parent i">
+    <link name="imu_link">
+      <xacro:box_inertial mass="${i['mass']}" x="0.02" y="0.02" z="0.01">
+        <origin xyz="0 0 0"/>
+      </xacro:box_inertial>
+    </link>
+    <joint name="imu_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="imu_link"/>
+      <origin xyz="${' '.join(map(str, i['mount_xyz']))}" rpy="${' '.join(map(str, i['mount_rpy']))}"/>
+    </joint>
+    <gazebo reference="imu_link">
+      <sensor name="slam_imu" type="imu">
+        <gz_frame_id>imu_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>${i['rate']}</update_rate>
+        <topic>/uav/imu/data</topic>
+        <imu>
+          <orientation_reference_frame><localization>ENU</localization></orientation_reference_frame>
+          <angular_velocity>
+            <xacro:slam_imu_noise density="${i['gyroscope_noise_density']}" walk="${i['gyroscope_random_walk']}" i="${i}"/>
+          </angular_velocity>
+          <linear_acceleration>
+            <xacro:slam_imu_noise density="${i['accelerometer_noise_density']}" walk="${i['accelerometer_random_walk']}" i="${i}"/>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!--
+  One propeller and its motor model.
+
+  Gazebo's MulticopterMotorModel listens on /uav/command/motor_speed (Gazebo
+  Transport, gz.msgs.Actuators, rad/s). It applies thrust and drag torque to the
+  rotor and turns the joint. PX4 publishes to the same topic in milestone 2.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="rotor" params="index x y direction p">
+    <xacro:property name="r" value="${p['rotor']}"/>
+    <link name="rotor_${index}">
+      <!-- A two-blade propeller turns like a thin rod. -->
+      <xacro:box_inertial mass="${r['mass']}" x="${2*r['radius']}" y="0.02" z="0.004">
+        <origin xyz="0 0 0"/>
+      </xacro:box_inertial>
+      <visual name="hub">
+        <geometry><cylinder radius="0.012" length="0.014"/></geometry>
+        <material name="motor"/>
+      </visual>
+      <xacro:property name="pitch" value="${0.2 if direction == 'ccw' else -0.2}"/>
+      <visual name="blade_a">
+        <origin xyz="${r['radius']/2} 0 0" rpy="${pitch} 0 0"/>
+        <geometry><box size="${r['radius']} 0.022 0.002"/></geometry>
+        <material name="${'prop_front' if x > 0 else 'prop_rear'}"/>
+      </visual>
+      <visual name="blade_b">
+        <origin xyz="${-r['radius']/2} 0 0" rpy="${-pitch} 0 0"/>
+        <geometry><box size="${r['radius']} 0.022 0.002"/></geometry>
+        <material name="${'prop_front' if x > 0 else 'prop_rear'}"/>
+      </visual>
+      <!-- The swept disc, so contact does not depend on the blade angle. -->
+      <collision name="disc">
+        <geometry><cylinder radius="${r['radius']}" length="0.006"/></geometry>
+      </collision>
+    </link>
+    <joint name="rotor_${index}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="rotor_${index}"/>
+      <origin xyz="${x} ${y} ${r['height']}"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+    <gazebo>
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <jointName>rotor_${index}_joint</jointName>
+        <linkName>rotor_${index}</linkName>
+        <actuator_number>${index}</actuator_number>
+        <turningDirection>${direction}</turningDirection>
+        <motorType>velocity</motorType>
+        <commandSubTopic>command/motor_speed</commandSubTopic>
+        <maxRotVelocity>${r['max_speed']}</maxRotVelocity>
+        <motorConstant>${r['thrust_constant']}</motorConstant>
+        <momentConstant>${r['moment_constant']}</momentConstant>
+        <rotorDragCoefficient>${r['drag_coefficient']}</rotorDragCoefficient>
+        <rollingMomentCoefficient>${r['rolling_moment_coefficient']}</rollingMomentCoefficient>
+        <timeConstantUp>${r['time_constant_up']}</timeConstantUp>
+        <timeConstantDown>${r['time_constant_down']}</timeConstantDown>
+        <!-- The joint turns 10x slower than the real rotor to keep physics
+             stable; thrust still uses the full speed. -->
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,180 @@
+diff --git a/include/LoopClosing.h b/include/LoopClosing.h
+index c9ccb26..193ac0f 100644
+--- a/include/LoopClosing.h
++++ b/include/LoopClosing.h
+@@ -69,6 +69,9 @@ public:
+     // This function will run in a separate thread
+     void RunGlobalBundleAdjustment(Map* pActiveMap, unsigned long nLoopKF);
+ 
++    // Held while a keyframe is processed (added by uav_visual_slam)
++    std::mutex mMutexIteration;
++
+     bool isRunningGBA(){
+         unique_lock<std::mutex> lock(mMutexGBA);
+         return mbRunningGBA;
+@@ -223,7 +226,7 @@ protected:
+     bool mbFixScale;
+ 
+ 
+-    bool mnFullBAIdx;
++    int mnFullBAIdx;
+ 
+ 
+ 
+diff --git a/include/System.h b/include/System.h
+index 872c86e..cbd2d02 100644
+--- a/include/System.h
++++ b/include/System.h
+@@ -177,6 +177,13 @@ public:
+     std::vector<MapPoint*> GetTrackedMapPoints();
+     std::vector<cv::KeyPoint> GetTrackedKeyPointsUn();
+ 
++    // All maps, for publishing them in ROS (added by uav_visual_slam)
++    Atlas* GetAtlas() { return mpAtlas; }
++
++    // Save all maps while SLAM keeps running. Call it from the thread that calls
++    // TrackStereo. (added by uav_visual_slam)
++    bool SaveMaps(const string &filename);
++
+     // For debugging
+     double GetTimeFromIMUInit();
+     bool isLost();
+diff --git a/src/Atlas.cc b/src/Atlas.cc
+index 7bdea06..1154a33 100644
+--- a/src/Atlas.cc
++++ b/src/Atlas.cc
+@@ -313,6 +313,7 @@ void Atlas::PreSave()
+             return elem1->GetId() < elem2->GetId();
+         }
+     };
++    mvpBackupMaps.clear();
+     std::copy(mspMaps.begin(), mspMaps.end(), std::back_inserter(mvpBackupMaps));
+     sort(mvpBackupMaps.begin(), mvpBackupMaps.end(), compFunctor());
+ 
+diff --git a/src/LoopClosing.cc b/src/LoopClosing.cc
+index 319afb5..4dca16f 100644
+--- a/src/LoopClosing.cc
++++ b/src/LoopClosing.cc
+@@ -98,6 +98,7 @@ void LoopClosing::Run()
+         //----------------------------
+ 
+ 
++        unique_lock<mutex> lockIteration(mMutexIteration);
+         if(CheckNewKeyFrames())
+         {
+             if(mpLastCurrentKF)
+@@ -295,6 +296,7 @@ void LoopClosing::Run()
+             }
+             mpLastCurrentKF = mpCurrentKF;
+         }
++        lockIteration.unlock();
+ 
+         ResetIfRequested();
+ 
+diff --git a/src/Map.cc b/src/Map.cc
+index f1f8cd0..f6ab16a 100644
+--- a/src/Map.cc
++++ b/src/Map.cc
+@@ -359,7 +359,9 @@ void Map::SetLastMapChange(int currentChangeId)
+ void Map::PreSave(std::set<GeometricCamera*> &spCams)
+ {
+     int nMPWithoutObs = 0;
+-    for(MapPoint* pMPi : mspMapPoints)
++    // Loops over copies, because erasing an observation can remove the point from the set
++    const std::set<MapPoint*> spAllMapPoints = mspMapPoints;
++    for(MapPoint* pMPi : spAllMapPoints)
+     {
+         if(!pMPi || pMPi->isBad())
+             continue;
+@@ -390,7 +392,8 @@ void Map::PreSave(std::set<GeometricCamera*> &spCams)
+ 
+     // Backup of MapPoints
+     mvpBackupMapPoints.clear();
+-    for(MapPoint* pMPi : mspMapPoints)
++    const std::set<MapPoint*> spGoodMapPoints = mspMapPoints;
++    for(MapPoint* pMPi : spGoodMapPoints)
+     {
+         if(!pMPi || pMPi->isBad())
+             continue;
+diff --git a/src/MapPoint.cc b/src/MapPoint.cc
+index 1cf802c..bd82ecd 100644
+--- a/src/MapPoint.cc
++++ b/src/MapPoint.cc
+@@ -578,7 +578,8 @@ void MapPoint::PreSave(set<KeyFrame*>& spKF,set<MapPoint*>& spMP)
+     mBackupObservationsId1.clear();
+     mBackupObservationsId2.clear();
+     // Save the id and position in each KF who view it
+-    for(std::map<KeyFrame*,std::tuple<int,int> >::const_iterator it = mObservations.begin(), end = mObservations.end(); it != end; ++it)
++    const std::map<KeyFrame*,std::tuple<int,int> > observations = mObservations;
++    for(std::map<KeyFrame*,std::tuple<int,int> >::const_iterator it = observations.begin(), end = observations.end(); it != end; ++it)
+     {
+         KeyFrame* pKFi = it->first;
+         if(spKF.find(pKFi) != spKF.end())
+diff --git a/src/Settings.cc b/src/Settings.cc
+index 93a50be..0c0da61 100644
+--- a/src/Settings.cc
++++ b/src/Settings.cc
+@@ -550,7 +550,8 @@ namespace ORB_SLAM3 {
+             output << " ]" << endl;
+         }
+ 
+-        if(settings.sensor_ == System::STEREO || settings.sensor_ == System::IMU_STEREO){
++        if((settings.sensor_ == System::STEREO || settings.sensor_ == System::IMU_STEREO) &&
++            settings.cameraType_ != Settings::Rectified){
+             output << "\t-Camera 2 parameters (";
+             if(settings.cameraType_ == Settings::PinHole || settings.cameraType_ ==  Settings::Rectified){
+                 output << "Pinhole";
+diff --git a/src/System.cc b/src/System.cc
+index 60d9c51..d3732fb 100644
+--- a/src/System.cc
++++ b/src/System.cc
+@@ -1400,6 +1400,27 @@ void System::InsertTrackTime(double& time)
+ }
+ #endif
+ 
++bool System::SaveMaps(const string &filename)
++{
++    // Keep the other threads from changing the maps meanwhile: first loop closing,
++    // then a global optimization that may still run, then local mapping.
++    unique_lock<mutex> lock(mpLoopCloser->mMutexIteration);
++    while(mpLoopCloser->isRunningGBA())
++        usleep(5000);
++    mpLocalMapper->RequestStop();
++    while(!mpLocalMapper->isStopped())
++        usleep(1000);
++
++    const string configured = mStrSaveAtlasToFile;
++    mStrSaveAtlasToFile = filename;
++    SaveAtlas(BINARY_FILE);
++    mStrSaveAtlasToFile = configured;
++
++    mpLocalMapper->Release();
++    std::ifstream file(filename, std::ios::binary | std::ios::ate);
++    return file.good() && file.tellg() > 0;
++}
++
+ void System::SaveAtlas(int type){
+     if(!mStrSaveAtlasToFile.empty())
+     {
+@@ -1408,9 +1429,8 @@ void System::SaveAtlas(int type){
+         // Save the current session
+         mpAtlas->PreSave();
+ 
+-        string pathSaveFileName = "./";
++        string pathSaveFileName;
+         pathSaveFileName = pathSaveFileName.append(mStrSaveAtlasToFile);
+-        pathSaveFileName = pathSaveFileName.append(".osa");
+ 
+         string strVocabularyChecksum = CalculateCheckSum(mStrVocabularyFilePath,TEXT_FILE);
+         std::size_t found = mStrVocabularyFilePath.find_last_of("/\\");
+@@ -1447,9 +1467,8 @@ bool System::LoadAtlas(int type)
+     string strFileVoc, strVocChecksum;
+     bool isRead = false;
+ 
+-    string pathLoadFileName = "./";
++    string pathLoadFileName;
+     pathLoadFileName = pathLoadFileName.append(mStrLoadAtlasFromFile);
+-    pathLoadFileName = pathLoadFileName.append(".osa");
+ 
+     if(type == TEXT_FILE) // File text
+     {

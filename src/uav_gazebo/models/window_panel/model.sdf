@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!-- Daylit window, 1.5 x 1.2 m. Origin at its centre on the wall; faces +x and emits light. -->
+<sdf version="1.9">
+  <model name="window_panel">
+    <static>true</static>
+    <link name="link">
+      <collision name="pane_collision">
+        <pose>0.015 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 1.5 1.2</size></box></geometry>
+      </collision>
+      <visual name="pane_visual">
+        <pose>0.015 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 1.5 1.2</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <emissive>0.7 0.7 0.7 1</emissive>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/window_view.jpg</albedo_map>
+            <emissive_map>model://lab_materials/textures/window_view.jpg</emissive_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <collision name="sill_collision">
+        <pose>0.07 0 -0.62 0 0 0</pose>
+        <geometry><box><size>0.14 1.6 0.04</size></box></geometry>
+      </collision>
+      <visual name="sill_visual">
+        <pose>0.07 0 -0.62 0 0 0</pose>
+        <geometry><box><size>0.14 1.6 0.04</size></box></geometry>
+        <material>
+          <ambient>0.9 0.9 0.88 1</ambient>
+          <diffuse>0.9 0.9 0.88 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <light name="daylight" type="point">
+        <pose>0.5 0 0 0 0 0</pose>
+        <diffuse>0.75 0.85 1.0 1</diffuse>
+        <specular>0.1 0.1 0.1 1</specular>
+        <intensity>0.6</intensity>
+        <attenuation><range>6</range><constant>0.5</constant><linear>0.3</linear><quadratic>0.15</quadratic></attenuation>
+        <cast_shadows>false</cast_shadows>
+      </light>
+    </link>
+  </model>
+</sdf>

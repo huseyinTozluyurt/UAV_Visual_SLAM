@@ -1,0 +1,12 @@
+resolution: 0.05
+width: 566
+height: 392
+origin:
+- -9.925200462341309
+- -6.730000019073486
+max_coordinates:
+- 18.287099838256836
+- 12.774200439453125
+projection: XY
+coordinate_units: meters
+image_format: PNG

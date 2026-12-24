@@ -1,0 +1,22 @@
+# A flight through every area of indoor_lab, for scripts/fly_route.py and the
+# milestone 4 check. It starts and ends on the landing pad and closes the loop
+# main lab, north corridor, east corridor, so it also suits loop-closure tests.
+#
+# Positions are in the odom frame: metres east and north of the landing pad.
+# The UAV turns towards each waypoint before flying to it in a straight line.
+# There is no obstacle avoidance: check new routes against worlds/indoor_lab.sdf.
+#   look_around: true   turn once on the spot after arriving
+height: 1.3
+waypoints:
+  - {area: main lab, x: 0.0, y: 0.0, look_around: true}
+  - {area: main lab, x: -3.0, y: 2.6}
+  - {area: north corridor, x: -3.0, y: 5.2}
+  - {area: storage room, x: -3.0, y: 8.4, look_around: true}
+  - {area: north corridor, x: -3.0, y: 5.2}
+  - {area: north corridor, x: 7.2, y: 5.2}
+  - {area: east corridor, x: 7.2, y: 1.5}
+  - {area: office, x: 11.2, y: 1.5, look_around: true}
+  - {area: east corridor, x: 7.2, y: 1.5}
+  - {area: east corridor, x: 7.2, y: -2.0}
+  - {area: main lab, x: 4.2, y: -2.0}
+  - {area: main lab, x: 0.0, y: 0.0}

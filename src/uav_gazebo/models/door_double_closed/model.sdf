@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!-- Closed double exit door, 1.6 x 2.2 m. Origin at the centre on the floor; faces +x and -x. -->
+<sdf version="1.9">
+  <model name="door_double_closed">
+    <static>true</static>
+    <link name="link">
+      <collision name="leaf_left_collision">
+        <pose>0 0.4 1.1 0 0 0</pose>
+        <geometry><box><size>0.05 0.79 2.2</size></box></geometry>
+      </collision>
+      <visual name="leaf_left_visual">
+        <pose>0 0.4 1.1 0 0 0</pose>
+        <geometry><box><size>0.05 0.79 2.2</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/metal_blue.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <collision name="leaf_right_collision">
+        <pose>0 -0.4 1.1 0 0 0</pose>
+        <geometry><box><size>0.05 0.79 2.2</size></box></geometry>
+      </collision>
+      <visual name="leaf_right_visual">
+        <pose>0 -0.4 1.1 0 0 0</pose>
+        <geometry><box><size>0.05 0.79 2.2</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/metal_blue.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <visual name="bar_0_visual">
+        <pose>0 0.4 1 0 0 0</pose>
+        <geometry><box><size>0.09 0.6 0.05</size></box></geometry>
+        <material>
+          <ambient>0.9 0.9 0.88 1</ambient>
+          <diffuse>0.9 0.9 0.88 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="bar_1_visual">
+        <pose>0 -0.4 1 0 0 0</pose>
+        <geometry><box><size>0.09 0.6 0.05</size></box></geometry>
+        <material>
+          <ambient>0.9 0.9 0.88 1</ambient>
+          <diffuse>0.9 0.9 0.88 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="glass_0_visual">
+        <pose>0 0.4 1.6 0 0 0</pose>
+        <geometry><box><size>0.056 0.2 0.6</size></box></geometry>
+        <material>
+          <ambient>0.55 0.7 0.75 1</ambient>
+          <diffuse>0.55 0.7 0.75 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="glass_1_visual">
+        <pose>0 -0.4 1.6 0 0 0</pose>
+        <geometry><box><size>0.056 0.2 0.6</size></box></geometry>
+        <material>
+          <ambient>0.55 0.7 0.75 1</ambient>
+          <diffuse>0.55 0.7 0.75 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

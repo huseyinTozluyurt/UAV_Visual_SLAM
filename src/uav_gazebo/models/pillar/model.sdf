@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<!-- Structural pillar, 0.35 m square, floor to ceiling, with a hazard band. -->
+<sdf version="1.9">
+  <model name="pillar">
+    <static>true</static>
+    <link name="link">
+      <collision name="body_collision">
+        <pose>0 0 1.6 0 0 0</pose>
+        <geometry><box><size>0.35 0.35 3.2</size></box></geometry>
+      </collision>
+      <visual name="body_visual">
+        <pose>0 0 1.6 0 0 0</pose>
+        <geometry><box><size>0.35 0.35 3.2</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/concrete_wall.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <visual name="band_0_visual">
+        <pose>0 0 0.9 0 0 0</pose>
+        <geometry><box><size>0.356 0.356 0.08</size></box></geometry>
+        <material>
+          <ambient>0.95 0.75 0.05 1</ambient>
+          <diffuse>0.95 0.75 0.05 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="band_1_visual">
+        <pose>0 0 0.98 0 0 0</pose>
+        <geometry><box><size>0.356 0.356 0.08</size></box></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient>
+          <diffuse>0.08 0.08 0.08 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="band_2_visual">
+        <pose>0 0 1.06 0 0 0</pose>
+        <geometry><box><size>0.356 0.356 0.08</size></box></geometry>
+        <material>
+          <ambient>0.95 0.75 0.05 1</ambient>
+          <diffuse>0.95 0.75 0.05 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="band_3_visual">
+        <pose>0 0 1.14 0 0 0</pose>
+        <geometry><box><size>0.356 0.356 0.08</size></box></geometry>
+        <material>
+          <ambient>0.08 0.08 0.08 1</ambient>
+          <diffuse>0.08 0.08 0.08 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="band_4_visual">
+        <pose>0 0 1.22 0 0 0</pose>
+        <geometry><box><size>0.356 0.356 0.08</size></box></geometry>
+        <material>
+          <ambient>0.95 0.75 0.05 1</ambient>
+          <diffuse>0.95 0.75 0.05 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

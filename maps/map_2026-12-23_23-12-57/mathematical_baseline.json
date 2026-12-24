@@ -1,0 +1,76 @@
+{
+  "map_name": "map_2026-12-23_23-12-57",
+  "pcd_path": "~/ros2_drone_simulation/uav_visual_slam/maps/map_2026-12-23_23-12-57/points.pcd",
+  "trajectory_path": "~/ros2_drone_simulation/uav_visual_slam/maps/map_2026-12-23_23-12-57/trajectory.tum",
+  "point_count_loaded": 14637,
+  "point_count_finite": 14637,
+  "invalid_point_count": 0,
+  "coordinate_bounds_min": [
+    -8.9252,
+    -5.73,
+    -2.9366
+  ],
+  "coordinate_bounds_max": [
+    17.2871,
+    11.7742,
+    3.9155
+  ],
+  "coordinate_mean": [
+    2.703888078158098,
+    2.390285543485684,
+    1.3847100703696162
+  ],
+  "coordinate_std": [
+    5.631989704968387,
+    3.849616437172585,
+    1.1128038011185053
+  ],
+  "covariance_matrix": [
+    [
+      31.719308036870018,
+      -7.198030105510563,
+      -0.40226005164271095
+    ],
+    [
+      -7.198030105510563,
+      14.81954671334935,
+      0.48347191265379136
+    ],
+    [
+      -0.40226005164271095,
+      0.48347191265379136,
+      1.238332299783795
+    ]
+  ],
+  "pca_eigenvalues": [
+    34.378471401203605,
+    12.178374108744498,
+    1.2203415400550546
+  ],
+  "pca_explained_variance_ratio": [
+    0.7195582980894923,
+    0.2548993538694257,
+    0.02554234804108196
+  ],
+  "nearest_neighbor_distance_m": {
+    "mean": 0.0767767475721132,
+    "median": 0.04470738194079378,
+    "p95": 0.24831310418800778,
+    "p99": 0.4317110129146083
+  },
+  "voxel_analysis": {
+    "voxel_size_m": 0.2,
+    "occupied_voxel_count": 7232,
+    "mean_points_per_occupied_voxel": 2.0239214601769913,
+    "median_points_per_occupied_voxel": 1.0,
+    "max_points_per_occupied_voxel": 34,
+    "min_points_per_occupied_voxel": 1
+  },
+  "trajectory": {
+    "pose_count": 259,
+    "duration_s": 199.68400000000003,
+    "path_length_m": 49.161464964242796,
+    "displacement_m": 0.08162472584333745,
+    "directness_ratio": 0.0016603395749639795
+  }
+}

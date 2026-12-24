@@ -5,7 +5,7 @@ export const paper = {
   author: 'Hüseyin Tozluyurt',
   authorUrl: 'https://github.com/huseyinTozluyurt',
   date: '24 December 2026',
-  codeUrl: '', // Address of the public code repository. The link appears once this is filled in.
+  codeUrl: 'https://github.com/huseyinTozluyurt/UAV_Visual_SLAM', // Address of the public code repository.
   siteUrl: 'https://huseyintozluyurt.github.io/UAV_Visual_SLAM/', // Address of the published site, used in the citation.
 }
 

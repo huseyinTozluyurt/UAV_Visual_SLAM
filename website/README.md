@@ -29,4 +29,4 @@ The site is at https://huseyintozluyurt.github.io/UAV_Visual_SLAM/. Every push t
 
 To add a figure, put the image in `public/figures/`, add an id to `figures` in `src/meta.js`, and use `<Fig id="...">` in `src/Paper.jsx`. `<Ref fig="..." />` refers to it by number.
 
-Fill in `codeUrl` in `src/meta.js` once the project's code is public. For a PDF, print the page from the browser.
+For a PDF, print the page from the browser.

@@ -1,0 +1,8 @@
+# The transform odom -> base_link from Gazebo's ground truth. Kept apart from
+# bridge.yaml so that it can be turned off (ground_truth_tf:=false) once visual
+# odometry publishes this transform: a frame must have only one publisher.
+- ros_topic_name: /tf
+  gz_topic_name: /model/uav/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS

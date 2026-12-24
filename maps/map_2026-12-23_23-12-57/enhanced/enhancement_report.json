@@ -1,0 +1,146 @@
+{
+  "map": "map_2026-12-23_23-12-57",
+  "points_before": 14637,
+  "points_after_filter": 13737,
+  "points_enhanced": 339717,
+  "settings": {
+    "cell_m": 0.05,
+    "p_bad_max": 0.5,
+    "p_surface": 0.5,
+    "free_weight": 1.5
+  },
+  "filter": {
+    "Random forest (unseen rooms)": {
+      "ROC AUC": 0.9214,
+      "average precision": 0.4919,
+      "wrong points found (%)": 46.4393,
+      "good points lost (%)": 3.2038
+    },
+    "Statistical outlier removal": {
+      "ROC AUC": 0.7799,
+      "average precision": 0.2327,
+      "wrong points found (%)": 25.2758,
+      "good points lost (%)": 4.7507
+    },
+    "Local Outlier Factor": {
+      "ROC AUC": 0.6694,
+      "average precision": 0.1692,
+      "wrong points found (%)": 18.5557,
+      "good points lost (%)": 5.2419
+    },
+    "Isolation Forest": {
+      "ROC AUC": 0.6307,
+      "average precision": 0.1138,
+      "wrong points found (%)": 14.0421,
+      "good points lost (%)": 5.5718
+    }
+  },
+  "scores": [
+    {
+      "map": "SLAM map",
+      "tolerance": "5 cm",
+      "accuracy (%)": 81.21,
+      "completeness (%)": 4.86,
+      "F-score (%)": 9.18
+    },
+    {
+      "map": "SLAM map",
+      "tolerance": "10 cm",
+      "accuracy (%)": 93.19,
+      "completeness (%)": 19.51,
+      "F-score (%)": 32.26
+    },
+    {
+      "map": "After the filter",
+      "tolerance": "5 cm",
+      "accuracy (%)": 84.57,
+      "completeness (%)": 4.73,
+      "F-score (%)": 8.95
+    },
+    {
+      "map": "After the filter",
+      "tolerance": "10 cm",
+      "accuracy (%)": 96.11,
+      "completeness (%)": 18.74,
+      "F-score (%)": 31.36
+    },
+    {
+      "map": "Enhanced, no filter",
+      "tolerance": "5 cm",
+      "accuracy (%)": 96.67,
+      "completeness (%)": 80.33,
+      "F-score (%)": 87.75
+    },
+    {
+      "map": "Enhanced, no filter",
+      "tolerance": "10 cm",
+      "accuracy (%)": 99.16,
+      "completeness (%)": 87.52,
+      "F-score (%)": 92.98
+    },
+    {
+      "map": "Enhanced map",
+      "tolerance": "5 cm",
+      "accuracy (%)": 95.99,
+      "completeness (%)": 78.7,
+      "F-score (%)": 86.49
+    },
+    {
+      "map": "Enhanced map",
+      "tolerance": "10 cm",
+      "accuracy (%)": 99.19,
+      "completeness (%)": 85.5,
+      "F-score (%)": 91.84
+    }
+  ],
+  "parts": {
+    "floor cells": {
+      "cells": 95771,
+      "within 5 cm (%)": 99.0,
+      "within 10 cm (%)": 99.23
+    },
+    "ceiling cells": {
+      "cells": 95771,
+      "within 5 cm (%)": 99.0,
+      "within 10 cm (%)": 99.23
+    },
+    "wall cells": {
+      "cells": 141057,
+      "within 5 cm (%)": 93.33,
+      "within 10 cm (%)": 99.64
+    },
+    "object cells": {
+      "cells": 2719,
+      "within 5 cm (%)": 71.72,
+      "within 10 cm (%)": 90.62
+    },
+    "measured cells": {
+      "cells": 95283,
+      "within 5 cm (%)": 97.83,
+      "within 10 cm (%)": 99.75
+    },
+    "inferred cells": {
+      "cells": 240035,
+      "within 5 cm (%)": 95.83,
+      "within 10 cm (%)": 99.16
+    }
+  },
+  "completeness_10cm": {
+    "SLAM map": {
+      "building": 18.33,
+      "furniture and objects": 25.38
+    },
+    "After the filter": {
+      "building": 17.62,
+      "furniture and objects": 24.31
+    },
+    "Enhanced, no filter": {
+      "building": 95.35,
+      "furniture and objects": 48.56
+    },
+    "Enhanced map": {
+      "building": 93.04,
+      "furniture and objects": 47.96
+    }
+  }
+}

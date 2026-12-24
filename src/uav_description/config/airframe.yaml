@@ -1,0 +1,37 @@
+# Physical parameters of the quadcopter. Units: metres, kilograms, seconds, radians.
+# Frame: base_link, x forward, y left, z up, origin at the centre of the body.
+#
+# The motor layout and thrust constants match PX4's x500 simulation airframe, so
+# PX4's x500 tuning is a valid starting point. The parts below weigh
+# 1.924 kg; the stereo camera and IMU bring the total to the x500's 2.0 kg.
+
+body:                       # frame, battery and flight controller
+  mass: 1.30
+  size: [0.22, 0.16, 0.08]
+  center_of_mass_x: -0.0083 # the battery sits slightly back, to balance the camera at the front
+
+arm:                        # one arm with its motor; there are four
+  mass: 0.11
+  offset: 0.174             # motor distance from the centre, along both x and y
+  tube_radius: 0.009
+  motor_radius: 0.021
+  motor_height: 0.034
+
+landing_gear:
+  mass: 0.12
+  ground_clearance: 0.17    # base_link height above the floor when landed
+  track: 0.24               # distance between the two skids
+  length: 0.26
+  tube: 0.012
+
+rotor:
+  mass: 0.016
+  radius: 0.127             # 10 inch propeller
+  height: 0.06              # rotor plane above base_link
+  max_speed: 1000.0         # rad/s
+  thrust_constant: 8.54858e-06     # thrust = constant * speed^2  [N s^2]
+  moment_constant: 0.016           # drag torque = constant * thrust  [m]
+  drag_coefficient: 8.06428e-05
+  rolling_moment_coefficient: 1.0e-06
+  time_constant_up: 0.0125
+  time_constant_down: 0.025

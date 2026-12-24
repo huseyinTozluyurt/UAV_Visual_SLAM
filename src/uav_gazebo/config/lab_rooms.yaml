@@ -1,0 +1,111 @@
+# Geometry and surface finish of every room shell in the laboratory.
+#
+# Read by scripts/generate_lab_assets.py, which writes one Gazebo model per room
+# to models/<room name>/. Where each room stands is set in worlds/indoor_lab.sdf,
+# not here.
+#
+# Conventions (metres):
+#   - A room's origin is the centre of its floor. +x is east, +y is north.
+#   - `size` is measured between wall centrelines, so two rooms that share a wall
+#     simply touch. Each room owns the half of the wall that faces it, which is
+#     why the two sides of a wall can have different textures.
+#   - An opening's `center` is measured along the wall from the room's origin
+#     (x for north/south walls, y for east/west walls).
+#   - Where two rooms touch, both must declare the same opening. An opening that
+#     is filled by a door model instead is marked `closed: true`.
+#     test/test_lab_layout.py checks both rules.
+
+wall_thickness: 0.15      # full wall; each room models half of it
+
+# Textures: size in metres that one image covers.
+texture_size:
+  brick_red: [4.0, 3.2]
+  brick_white: [4.0, 3.2]
+  concrete_wall: [4.0, 3.2]
+  plaster_blue: [4.0, 3.2]
+  plaster_green: [4.0, 3.2]
+  wood_panel: [4.0, 3.2]
+  floor_vinyl: [4.0, 4.0]
+  floor_concrete: [4.0, 4.0]
+  floor_carpet: [4.0, 4.0]
+  ceiling_tiles: [2.4, 2.4]
+
+rooms:
+  room_main_lab:
+    size: [12.0, 8.0]
+    height: 3.2
+    floor: floor_vinyl
+    ceiling: ceiling_tiles
+    walls:
+      north:
+        texture: plaster_blue
+        openings: [{name: lab_to_corridor_north, center: -3.0, width: 1.4, height: 2.3}]
+      south: {texture: brick_red}
+      east:
+        texture: concrete_wall
+        openings: [{name: lab_to_corridor_east, center: -2.0, width: 1.4, height: 2.3}]
+      west: {texture: brick_white}
+
+  room_corridor_north:
+    size: [20.4, 2.4]
+    height: 3.2
+    floor: floor_concrete
+    ceiling: ceiling_tiles
+    walls:
+      north:
+        texture: plaster_green
+        openings: [{name: corridor_to_storage, center: -7.2, width: 1.4, height: 2.3}]
+      south:
+        texture: brick_white
+        openings:
+          - {name: lab_to_corridor_north, center: -7.2, width: 1.4, height: 2.3}
+          - {name: corridor_junction, center: 3.0, width: 2.25, height: 3.2}
+      east:
+        texture: concrete_wall
+        openings: [{name: east_exit, center: 0.0, width: 1.6, height: 2.2, closed: true}]
+      west: {texture: concrete_wall}
+
+  room_corridor_east:
+    size: [2.4, 8.0]
+    height: 3.2
+    floor: floor_concrete
+    ceiling: ceiling_tiles
+    walls:
+      north:
+        texture: plaster_green
+        openings: [{name: corridor_junction, center: 0.0, width: 2.25, height: 3.2}]
+      south:
+        texture: concrete_wall
+        openings: [{name: south_exit, center: 0.0, width: 1.6, height: 2.2, closed: true}]
+      east:
+        texture: plaster_green
+        openings: [{name: corridor_to_office, center: 1.5, width: 1.4, height: 2.3}]
+      west:
+        texture: brick_red
+        openings: [{name: lab_to_corridor_east, center: -2.0, width: 1.4, height: 2.3}]
+
+  room_office:
+    size: [6.0, 8.0]
+    height: 3.2
+    floor: floor_carpet
+    ceiling: ceiling_tiles
+    walls:
+      north: {texture: plaster_blue}
+      south: {texture: wood_panel}
+      east: {texture: plaster_green}
+      west:
+        texture: wood_panel
+        openings: [{name: corridor_to_office, center: 1.5, width: 1.4, height: 2.3}]
+
+  room_storage:
+    size: [6.0, 5.0]
+    height: 3.2
+    floor: floor_concrete
+    ceiling: ceiling_tiles
+    walls:
+      north: {texture: concrete_wall}
+      south:
+        texture: concrete_wall
+        openings: [{name: corridor_to_storage, center: 0.0, width: 1.4, height: 2.3}]
+      east: {texture: brick_red}
+      west: {texture: brick_white}

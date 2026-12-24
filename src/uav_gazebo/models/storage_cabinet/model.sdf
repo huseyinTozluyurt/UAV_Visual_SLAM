@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!-- Two-door metal cabinet, 0.45 x 0.9 x 1.9 m. Doors face +x. -->
+<sdf version="1.9">
+  <model name="storage_cabinet">
+    <static>true</static>
+    <link name="link">
+      <collision name="body_collision">
+        <pose>0 0 0.95 0 0 0</pose>
+        <geometry><box><size>0.45 0.9 1.9</size></box></geometry>
+      </collision>
+      <visual name="body_visual">
+        <pose>0 0 0.95 0 0 0</pose>
+        <geometry><box><size>0.45 0.9 1.9</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/metal_blue.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <visual name="gap_visual">
+        <pose>0.226 0 0.95 0 0 0</pose>
+        <geometry><box><size>0.004 0.012 1.8</size></box></geometry>
+        <material>
+          <ambient>0.12 0.12 0.13 1</ambient>
+          <diffuse>0.12 0.12 0.13 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="handle_left_visual">
+        <pose>0.24 0.06 1 0 0 0</pose>
+        <geometry><box><size>0.03 0.02 0.22</size></box></geometry>
+        <material>
+          <ambient>0.9 0.9 0.88 1</ambient>
+          <diffuse>0.9 0.9 0.88 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="handle_right_visual">
+        <pose>0.24 -0.06 1 0 0 0</pose>
+        <geometry><box><size>0.03 0.02 0.22</size></box></geometry>
+        <material>
+          <ambient>0.9 0.9 0.88 1</ambient>
+          <diffuse>0.9 0.9 0.88 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <visual name="label_visual">
+        <pose>0.227 0.25 1.55 0 0 0</pose>
+        <geometry><box><size>0.004 0.2 0.1</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr><metal>
+            <albedo_map>model://lab_materials/textures/cardboard.jpg</albedo_map>
+            <roughness>0.8</roughness>
+            <metalness>0.0</metalness>
+          </metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

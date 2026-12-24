@@ -1,0 +1,25 @@
+# Stereo camera parameters: the only place where they are set.
+# urdf/stereo_camera.xacro builds the simulated cameras and their frames from
+# this file. Restart the simulation after a change; no rebuild of PX4 is needed.
+#
+# The cameras are ideal pinhole cameras without lens distortion, so image_raw is
+# already rectified. With the values below, camera_info contains:
+#   fx = fy = (image_width / 2) / tan(horizontal_fov / 2) = 320 px,  cx = 320, cy = 240
+#   right camera: P[0][3] = -fx * baseline = -38.4
+#   depth from disparity: Z = 38.4 / disparity
+image_width: 640
+image_height: 480
+frame_rate: 30.0            # Hz
+horizontal_fov: 1.5707963   # rad, 90 degrees
+baseline: 0.12              # m, between the optical centres
+noise_stddev: 0.005         # Gaussian noise on pixel values from 0 to 1; 0 turns it off
+clip_near: 0.05             # m
+clip_far: 50.0
+
+# stereo_link in base_link (x forward, y left, z up): the midpoint between the
+# two optical centres. This far forward and low, the propellers stay out of view.
+mount_xyz: [0.16, 0.0, -0.05]
+mount_rpy: [0.0, 0.0, 0.0]  # forward-facing; a positive second value looks down
+
+mass: 0.060                 # kg
+housing_size: [0.025, 0.15, 0.025]
