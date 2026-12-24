@@ -9,6 +9,11 @@ export const paper = {
   siteUrl: 'https://huseyintozluyurt.github.io/UAV_Visual_SLAM/', // Address of the published site, used in the citation.
 }
 
+export const video = {
+  id: 'ypmNvsta9NI', // The part of the YouTube address after youtu.be/
+  title: 'ORB visual SLAM on the UAV, in ROS 2 with Gazebo and PX4',
+}
+
 export const bibtex = `@misc{tozluyurt2026indoor,
   author = {Tozluyurt, H{\\"u}seyin},
   title  = {From Sparse Visual {SLAM} to Dense Indoor Maps:

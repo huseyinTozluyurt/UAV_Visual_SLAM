@@ -20,12 +20,15 @@ The site is at https://huseyintozluyurt.github.io/UAV_Visual_SLAM/. Every push t
 
 | File | Content |
 |---|---|
+| `src/Site.jsx` | The page around the paper: top of the page, results, video, method and footer |
+| `src/MapView.jsx`, `src/mapScene.js` | The interactive 3D map |
 | `src/Paper.jsx` | The text of the paper, with its tables and equations |
-| `src/meta.js` | Title, author, date, code link, sections and references. The order here sets the numbering |
+| `src/meta.js` | Title, author, date, code link, YouTube video, sections and references. The order here sets the numbering |
 | `src/Architecture.jsx` | The data flow diagram |
 | `src/parts.jsx` | Building blocks: figures, tables, equations and cross-references |
-| `src/paper.css` | The design, including the print layout |
+| `src/site.css`, `src/paper.css` | The design of the page and of the paper, including the print layout |
 | `public/figures/` | The images |
+| `public/data/map.bin` | The map for the 3D view, built by `scripts/build_map_data.py` |
 
 To add a figure, put the image in `public/figures/`, add an id to `figures` in `src/meta.js`, and use `<Fig id="...">` in `src/Paper.jsx`. `<Ref fig="..." />` refers to it by number.
 

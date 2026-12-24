@@ -37,15 +37,8 @@ function CopyCitation() {
 
 export default function Paper() {
   return (
-    <div className="page">
-      <header>
-        <h1>{paper.title}</h1>
-        <p className="subtitle">{paper.subtitle}</p>
-        <p className="byline"><a href={paper.authorUrl}>{paper.author}</a></p>
-        <p className="byline">
-          {paper.date}. Project paper, not peer reviewed.
-          {paper.codeUrl && <> <a href={paper.codeUrl}>Source code</a></>}
-        </p>
+    <div className="page" id="paper">
+      <div className="opening">
         <div className="abstract">
           <h2>Abstract</h2>
           <p>
@@ -63,11 +56,11 @@ export default function Paper() {
             from simulation.
           </p>
         </div>
-      </header>
+      </div>
 
       <Contents />
 
-      <main>
+      <div className="body">
         <Fig id="teaser" wide caption={<>
           The same map before and after enhancement. <b>Left:</b> the sparse ORB-SLAM3 map. <b>Right:</b> the enhanced map
           with floor (grey), walls (blue) and objects (orange). The ceiling is left out so that the rooms are visible.
@@ -470,7 +463,7 @@ ros2 run uav_slam map_route.py`}</code></pre>
             ))}
           </ol>
         </section>
-      </main>
+      </div>
     </div>
   )
 }
